@@ -1,0 +1,48 @@
+date,description,amount,type,category
+2026-09-01,Pocket money from parents,8000,income,Pocket money
+2026-09-02,Hostel mess fee,2500,expense,Mess
+2026-09-05,Jio recharge,299,expense,Recharge
+2026-09-06,Swiggy order,350,expense,Food delivery
+2026-09-08,Metro card top-up,500,expense,Transport
+2026-09-10,Spotify student,59,expense,Subscriptions
+2026-09-13,Zomato order,420,expense,Food delivery
+2026-09-15,Tutoring income,3000,income,Tutoring
+2026-09-16,Books and stationery,650,expense,Books
+2026-09-20,Movie with friends,400,expense,Entertainment
+2026-09-24,Swiggy order,280,expense,Food delivery
+2026-09-27,Clothes shopping,1200,expense,Shopping
+2026-10-01,Pocket money from parents,8000,income,Pocket money
+2026-10-02,Hostel mess fee,2500,expense,Mess
+2026-10-05,Jio recharge,299,expense,Recharge
+2026-10-07,Swiggy order,380,expense,Food delivery
+2026-10-08,Metro card top-up,500,expense,Transport
+2026-10-10,Spotify student,59,expense,Subscriptions
+2026-10-12,Zomato order,450,expense,Food delivery
+2026-10-15,Tutoring income,2000,income,Tutoring
+2026-10-18,Diwali shopping,2500,expense,Shopping
+2026-10-22,Swiggy order,320,expense,Food delivery
+2026-10-25,Outing with friends,600,expense,Entertainment
+2026-10-29,Zomato order,300,expense,Food delivery
+2026-11-01,Pocket money from parents,8000,income,Pocket money
+2026-11-02,Hostel mess fee,2500,expense,Mess
+2026-11-05,Jio recharge,299,expense,Recharge
+2026-11-06,Swiggy order,300,expense,Food delivery
+2026-11-08,Metro card top-up,500,expense,Transport
+2026-11-10,Spotify student,59,expense,Subscriptions
+2026-11-14,Books and stationery,400,expense,Books
+2026-11-15,Tutoring income,3000,income,Tutoring
+2026-11-19,Zomato order,350,expense,Food delivery
+2026-11-23,Movie with friends,350,expense,Entertainment
+2026-11-27,Swiggy order,260,expense,Food delivery
+2026-12-01,Pocket money from parents,8000,income,Pocket money
+2026-12-02,Hostel mess fee,2500,expense,Mess
+2026-12-03,Swiggy order,450,expense,Food delivery
+2026-12-05,Jio recharge,299,expense,Recharge
+2026-12-05,Zomato order,520,expense,Food delivery
+2026-12-06,Outing with friends,900,expense,Entertainment
+2026-12-07,Swiggy order,380,expense,Food delivery
+2026-12-08,Metro card top-up,500,expense,Transport
+2026-12-09,Zomato order,610,expense,Food delivery
+2026-12-10,Spotify student,59,expense,Subscriptions
+2026-12-11,Swiggy order,490,expense,Food delivery
+2026-12-12,Canteen snacks,120,expense,Snacks
