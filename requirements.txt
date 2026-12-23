@@ -1,0 +1,7 @@
+streamlit
+pandas
+anthropic
+fastapi
+uvicorn[standard]
+python-multipart
+pytest

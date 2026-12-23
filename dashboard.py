@@ -1,4 +1,5 @@
 
+import html
 import json
 import os
 import re
@@ -188,6 +189,7 @@ with st.sidebar:
         "MAIN MENU",
         [
             "Overview",
+            "Safe to Spend",
             "Spending Analytics",
             "Transactions",
             "AI Insights",
@@ -217,6 +219,16 @@ with st.sidebar:
 
     lang = st.radio("Language", ["English", "Hinglish"], horizontal=True)
 
+    st.markdown("### 🎯 Your Savings Goal")
+
+    my_goal_item = st.text_input("Saving for", value="Laptop")
+
+    my_goal_amount = st.number_input(
+        "Goal amount (₹)", min_value=0, value=40000, step=1000
+    )
+
+    st.caption("Your twin shows how every purchase affects this goal.")
+
 
 # ==========================================
 # 5. FINANCIAL CALCULATIONS
@@ -232,6 +244,13 @@ if df.empty:
     )
 
     st.stop()
+
+# Test payments added from the alert preview (this session only)
+if st.session_state.get("added_txns"):
+    df = pd.concat(
+        [df, pd.DataFrame(st.session_state.added_txns)],
+        ignore_index=True
+    )
 
 
 income_types = ["income", "credit", "salary"]
@@ -265,10 +284,34 @@ def currency(value):
 # ---- The twin's view of your money: monthly averages + this month's forecast
 state = twin.build_state(df)
 
+
+def default_upcoming():
+    """Important payments to keep aside: bills the twin spotted from past
+    months, plus one example row the user can edit or delete."""
+    if "upcoming_base" not in st.session_state:
+        rows = []
+        if state is not None and state["forecast"] is not None:
+            rows = twin.recurring_upcoming(state)
+            as_of = state["as_of"]
+            due = min(as_of + pd.Timedelta(days=8), as_of + pd.offsets.MonthEnd(0))
+            rows.append({"payment": "Exam form fee (example)",
+                         "amount": 500, "due": due.date()})
+        st.session_state.upcoming_base = pd.DataFrame(
+            rows, columns=["payment", "amount", "due"]
+        )
+    return st.session_state.upcoming_base
+
+
+def current_upcoming():
+    return st.session_state.get(
+        "upcoming_now", default_upcoming().to_dict("records")
+    )
+
 # AI is used only if the package AND the key are present. Without them the
 # twin still works, with rule-based wording and exactly the same numbers.
 AI_READY = anthropic is not None and bool(os.environ.get("ANTHROPIC_API_KEY"))
-INTENTS = {"monthly_cost", "goal", "month", "unclear", "other"}
+INTENTS = {"monthly_cost", "purchase", "goal", "breakdown", "month",
+           "unclear", "other"}
 
 
 @st.cache_resource
@@ -287,8 +330,11 @@ def ai_parse_question(question):
             "extract the rupee amount. Reply ONLY with JSON like "
             '{"intent": "goal", "amount": 40000, "item": "laptop"}. '
             "intent is one of: monthly_cost (a recurring monthly payment such "
-            "as an EMI, subscription or rent), goal (a one-time purchase or "
-            "saving target), month (how this month is going), unclear (an "
+            "as an EMI, subscription or rent), purchase (should I buy or "
+            "spend on something now, or can I afford a one-time thing), goal "
+            "(when can I buy something / saving up for a target), breakdown "
+            "(where is my money going, what am I spending on), month (how "
+            "this month is going), unclear (an "
             "amount, but not clear if monthly or one-time), other (not about "
             "their money). Convert 15k, 1.5 lakh, fifteen thousand to plain "
             "numbers. Use null for amount or item when not mentioned. The "
@@ -329,7 +375,9 @@ def ai_explain(question, facts_json, tone, lang):
             "never calculate, estimate or invent numbers. Write rupees with ₹ "
             "and Indian digit grouping (₹1,34,953). If there is a 'verdict' or "
             "'status', that is the final answer: explain it, don't change it. "
-            "If there is a tip, mention it. Mention once that this assumes "
+            "If there is a tip, mention it. For 'should I buy' questions, show "
+            "the trade-off and let the user decide; never shame or lecture "
+            "them about what they enjoy. Mention once that this assumes "
             "income and spending stay like recent months. Never recommend "
             "loans, credit cards or investment products. Under 80 words."
         ),
@@ -404,6 +452,10 @@ if page == "Overview":
     if state is not None:
         with st.chat_message("assistant", avatar="💎"):
             st.write(twin.greeting(state, tone, lang))
+
+        sts = twin.safe_to_spend(state, current_upcoming())
+        if sts:
+            st.info("🛡️ " + twin.safe_to_spend_text(sts, tone, lang))
 
     c1, c2, c3, c4 = st.columns(4)
 
@@ -709,7 +761,7 @@ elif page == "Financial Goals":
 
     goal_name = st.text_input(
         "What are you saving for?",
-        value="New laptop"
+        value=my_goal_item
     )
 
     c1, c2 = st.columns(2)
@@ -719,7 +771,7 @@ elif page == "Financial Goals":
         goal_amount = st.number_input(
             "Target Amount (₹)",
             min_value=1,
-            value=40000,
+            value=max(int(my_goal_amount), 1),
             step=1000
         )
 
@@ -806,12 +858,15 @@ elif page == "Ask Your Twin":
 
     chips = [
         "How's my month?",
+        "Where is my money going?",
+        "Should I buy ₹2,500 sneakers?",
         "When can I buy a ₹40,000 laptop?",
         "Can I afford a ₹999/month gym?",
     ]
 
-    for col, chip in zip(st.columns(len(chips)), chips):
-        col.button(chip, on_click=ask, args=(chip,))
+    for row in (chips[:3], chips[3:]):
+        for col, chip in zip(st.columns(3), row):
+            col.button(chip, on_click=ask, args=(chip,))
 
     st.text_input(
         "Or type your own question",
@@ -839,7 +894,7 @@ elif page == "Ask Your Twin":
 
             facts = None
 
-            if intent in ("monthly_cost", "goal") and not amount:
+            if intent in ("monthly_cost", "purchase", "goal") and not amount:
                 st.write(
                     "Tell me the amount too, like ₹2,000 per month or "
                     "a ₹40,000 laptop 🙂"
@@ -936,6 +991,45 @@ elif page == "Ask Your Twin":
                         table[col] = table[col].apply(currency)
                     st.dataframe(table, width="stretch", hide_index=True)
 
+            # ---- "Should I buy this?"
+            elif intent == "purchase":
+                facts = twin.purchase_check(
+                    state, amount, parsed["item"],
+                    goal=my_goal_amount, goal_item=my_goal_item
+                )
+                twin_say(question, intent, facts, used_ai)
+                c1, c2, c3 = st.columns(3)
+                c1.metric("Verdict", facts["verdict"].capitalize())
+                c2.metric("Left this month after",
+                          currency(facts["money_left_this_month_after"]))
+                if facts.get("goal_months_with") is not None:
+                    delay = facts["goal_delay_months"] or 0
+                    c3.metric(
+                        f"{my_goal_item} goal",
+                        f"{facts['goal_months_with']} months",
+                        delta=f"+{twin._months(delay)} later" if delay else None,
+                        delta_color="inverse"
+                    )
+                if "swap_category" in facts:
+                    st.info(
+                        f"💡 {currency(facts['price'])} ≈ {facts['swap_count']} "
+                        f"{facts['swap_category']} orders "
+                        f"(you usually spend {currency(facts['swap_typical_buy'])} each time)"
+                    )
+
+            # ---- "Where is my money going?"
+            elif intent == "breakdown":
+                facts, by_category = twin.money_breakdown(state)
+                twin_say(question, intent, facts, used_ai)
+                c1, c2, c3 = st.columns(3)
+                c1.metric(f"Spent ({facts['period']})",
+                          currency(facts["total_spent"]))
+                c2.metric("Needs", currency(facts["needs"]))
+                c3.metric("Wants", currency(facts["wants"]),
+                          delta=f"{facts['wants_percent']}% of spending",
+                          delta_color="off")
+                st.bar_chart(by_category.rename("Spent (₹)"))
+
             # ---- unclear amount / off-topic
             else:
                 st.write(twin.reply_text(
@@ -947,7 +1041,187 @@ elif page == "Ask Your Twin":
                     st.json(facts)
 
 # ==========================================
-# 13. FOOTER
+# 13. SAFE TO SPEND + TRANSACTION ALERTS
+# ==========================================
+
+elif page == "Safe to Spend":
+
+    st.subheader("🛡️ Safe to Spend")
+
+    st.caption(
+        "How much you can spend each day without running short, with "
+        "important payments kept aside."
+    )
+
+    if state is None or state["forecast"] is None:
+        st.info(
+            "Safe to spend needs a month that's still running. Add this "
+            "month's transactions (or upload a CSV that includes them)."
+        )
+        st.stop()
+
+    # ---- 1. Important payments coming up (the twin keeps this money aside)
+    st.markdown("### 📌 Important payments coming up")
+
+    st.caption(
+        "Fees, bills, anything you must pay before the month ends. "
+        "Edit, add or delete rows."
+    )
+
+    edited = st.data_editor(
+        default_upcoming(),
+        num_rows="dynamic",
+        hide_index=True,
+        key="upcoming_editor",
+        column_config={
+            "payment": st.column_config.TextColumn("Payment"),
+            "amount": st.column_config.NumberColumn(
+                "Amount (₹)", min_value=0, step=50
+            ),
+            "due": st.column_config.DateColumn(
+                "Due date", format="DD MMM YYYY"
+            ),
+        },
+    )
+
+    st.session_state.upcoming_now = edited.to_dict("records")
+
+    sts = twin.safe_to_spend(state, st.session_state.upcoming_now)
+
+    # ---- 2. The big number
+    colour = {"ok": "#34D399", "tight": "#FBBF24", "short": "#F87171"}[sts["status"]]
+    big = (
+        f"{currency(sts['safe_per_day'])} / day"
+        if sts["free_to_spend"] >= 0
+        else f"{currency(sts['free_to_spend'])} short"
+    )
+    note = html.escape(twin.safe_to_spend_text(sts, tone, lang))
+
+    st.markdown(
+        f"""<div class="metric-card" style="border-left: 6px solid {colour}; min-height: 0;">
+<div class="metric-label">SAFE TO SPEND · NEXT {sts['days_left']} DAYS</div>
+<div class="metric-value" style="font-size: 40px; color: {colour};">{big}</div>
+<div class="metric-note" style="color: #CBD5E1; font-size: 14px;">{note}</div>
+</div>""",
+        unsafe_allow_html=True
+    )
+
+    st.write("")
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Left this month", currency(sts["money_left_this_month"]))
+    m2.metric("Kept aside", currency(sts["kept_aside"]))
+    m3.metric("Free to spend", currency(sts["free_to_spend"]))
+
+    for k in sts["kept_aside_for"]:
+        st.caption(
+            f"📌 {k['payment']}: {currency(k['amount'])} kept aside, due {k['due']}"
+        )
+
+    for e in sts.get("income_expected_not_counted", []):
+        st.caption(
+            f"💡 You usually get {currency(e['amount'])} from {e['from']} "
+            f"around {e['around']}. It isn't counted until it arrives, so "
+            "you never spend money you don't have yet."
+        )
+
+    with st.expander("Numbers behind this"):
+        st.json(sts)
+
+    # ---- 3. Transaction alerts (what the real app would send after each payment)
+    st.divider()
+
+    st.markdown("### 🔔 Transaction alerts (preview)")
+
+    st.caption(
+        "In the real app this pops up by itself right after every payment. "
+        "For now, try one:"
+    )
+
+    def try_payment(amount, desc):
+        st.session_state.alert_try = {"amount": amount, "description": desc}
+
+    samples = [(450, "Swiggy order"), (59, "Spotify student"), (2000, "raj.k@okaxis")]
+
+    for col, (amt, desc) in zip(st.columns(len(samples)), samples):
+        col.button(
+            f"{currency(amt)} · {desc}",
+            on_click=try_payment,
+            args=(amt, desc),
+            key=f"sample_{desc}"
+        )
+
+    with st.form("custom_payment"):
+        f1, f2 = st.columns([1, 2])
+        custom_amt = f1.number_input("Amount (₹)", min_value=1, value=300, step=50)
+        custom_desc = f2.text_input("Paid to / for", value="Zomato order")
+        if st.form_submit_button("Simulate this payment"):
+            try_payment(custom_amt, custom_desc)
+
+    trial = st.session_state.get("alert_try")
+
+    if trial:
+
+        alert = twin.transaction_alert(
+            state, trial["amount"], trial["description"],
+            st.session_state.upcoming_now, lang=lang
+        )
+
+        icon, bar, head = {
+            "ok": ("✅", "#34D399", "All good"),
+            "warn": ("⚠️", "#FBBF24", "Heads up"),
+            "alert": ("🚨", "#F87171", "Check this payment"),
+        }[alert["level"]]
+
+        body = "".join(
+            f"<div style='margin-top: 8px;'><b>{html.escape(label)}</b><br>"
+            f"{html.escape(text)}</div>"
+            for label, text in alert["lines"]
+        )
+
+        st.markdown(
+            f"""<div style="max-width: 440px; background: #1E293B; border: 1px solid #334155; border-left: 5px solid {bar}; border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35);">
+<div style="font-size: 12px; color: #94A3B8;">💎 FINTWIN · now</div>
+<div style="font-size: 16px; font-weight: 700; color: #F8FAFC; margin-top: 4px;">{icon} {head}: {currency(alert['amount'])} · {html.escape(alert['description'])}</div>
+<div style="font-size: 12px; color: #94A3B8;">{html.escape(alert['category'])}</div>
+<div style="font-size: 14px; color: #E2E8F0;">{body}</div>
+</div>""",
+            unsafe_allow_html=True
+        )
+
+        st.write("")
+
+        b1, b2 = st.columns(2)
+
+        if b1.button("➕ Add to my transactions", key="add_txn"):
+            st.session_state.setdefault("added_txns", []).append({
+                "date": state["as_of"],
+                "description": alert["description"],
+                "amount": alert["amount"],
+                "type": "expense",
+                "category": alert["category"],
+            })
+            st.session_state.alert_try = None
+            st.rerun()
+
+        if b2.button("Dismiss", key="dismiss_txn"):
+            st.session_state.alert_try = None
+            st.rerun()
+
+    added_now = st.session_state.get("added_txns", [])
+
+    if added_now:
+        st.caption(
+            f"You've added {len(added_now)} test payment(s) this session. "
+            "Every page now includes them."
+        )
+        if st.button("Remove test payments", key="clear_added"):
+            st.session_state.added_txns = []
+            st.rerun()
+
+
+# ==========================================
+# 14. FOOTER
 # ==========================================
 
 st.divider()

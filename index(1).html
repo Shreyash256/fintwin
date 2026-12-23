@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinTwin</title>
+<meta name="claude:search" content="FinTwin is a mobile-style money app for students: an AI twin that shows how much is safe to spend per day, sends an alert after each payment, explains where the money goes and answers questions like should I buy this. It has Home, Add, Ask and Plan tabs, a sky-blue header with a large daily spending figure, and a chat with the twin. Similar to a budgeting or personal finance tracker app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:#4fb3e8;--band:light-dark(#4fb3e8,#0f2a47);--bandInk:light-dark(#10223a,#eaf4fb);--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--muted:light-dark(#4a5d72,#9fb4c8);--card:light-dark(#f1f7fb,#12233a);--line:light-dark(#d6e4ee,#23395a);--org:#ff7a1a;--red:light-dark(#d93a3f,#ff6b6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+#band{background:var(--band);color:var(--bandInk);padding-top:max(12px,env(safe-area-inset-top,0px))}
+.top{display:flex;align-items:center;gap:10px;padding-block:6px 10px}
+.brand{display:flex;align-items:center;gap:8px;font:700 22px/1 Outfit,sans-serif}
+.brand svg{width:28px;height:28px}
+.chip{margin-left:auto;border:1.5px solid currentColor;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;background:transparent;min-height:32px}
+#hero{padding-bottom:18px}
+#hero .lbl{font-size:15px;font-weight:600;opacity:.85}
+#big{font:700 clamp(44px,13vw,64px)/1 Outfit,sans-serif;margin:4px 0 2px;letter-spacing:-.5px}
+#big small{font-size:.42em;font-weight:600;margin-left:4px}
+#sub{font-size:15px;max-width:44ch}
+.pill{display:inline-block;margin-top:10px;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600;background:var(--bandInk);color:var(--band)}
+.pill.warn{background:var(--org);color:#10223a}.pill.short{background:#d93a3f;color:#fff}
+.run{margin-top:14px}
+.runbar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12))}
+.runbar span{display:block;height:100%}
+.s-spent{background:var(--bandInk)}.s-kept{background:var(--org)}.s-free{background:light-dark(#fff,#4fb3e8)}
+.runkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px}
+.runkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#mini{padding-bottom:12px;font-size:15px;font-weight:600;display:none}
+</style>
+<header id="band">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand" aria-label="FinTwin">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="16" r="9" fill="currentColor" opacity=".35"/></svg>
+        FinTwin
+      </div>
+      <button class="chip" id="modeChip" type="button">Sample student</button>
+    </div>
+    <section id="hero" aria-live="polite">
+      <div class="lbl" id="heroLbl">Safe to spend</div>
+      <div id="big">…</div>
+      <div id="sub"></div>
+      <div id="pill"></div>
+      <div class="run" id="run"></div>
+    </section>
+    <div id="mini"></div>
+  </div>
+</header>
+
+<style>
+main{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view{display:none;padding-block:18px 28px}.view.on{display:block}
+h2{font-size:24px;margin:22px 0 10px}h2:first-child{margin-top:0}
+.muted{color:var(--muted);font-size:14px}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.bubble{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:18px;padding:14px}
+.bubble .av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sky);display:grid;place-items:center}
+.bubble .av svg{width:20px;height:20px;color:#10223a}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.fig{border-top:2px solid var(--line);padding-top:8px}
+.fig b{display:block;font:700 22px/1.1 Outfit,sans-serif}
+.fig span{font-size:13px;color:var(--muted)}
+.fig.bad b{color:var(--red)}
+.split{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:8px 0 4px;background:var(--card)}
+.split span{display:block;height:100%}
+.need{background:var(--ink)}.want{background:var(--org)}
+.rows{display:grid;gap:10px;margin-top:12px}
+.row .head{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.row .head b{font-weight:600}
+.bar{position:relative;height:10px;border-radius:99px;background:var(--card);margin-top:4px}
+.bar span{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--sky)}
+.bar span.hot{background:var(--org)}
+.bar i{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.leak{margin-top:12px;border-left:4px solid var(--org);padding:6px 10px;font-size:15px;background:var(--card);border-radius:0 10px 10px 0}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .what{flex:1}
+.list .what small{display:block;color:var(--muted);font-size:13px}
+.list .amt{font-weight:600;white-space:nowrap}
+.list .amt.in{color:light-dark(#0f7a52,#5fd3a0)}
+.x{border:0;background:none;width:36px;height:36px;border-radius:50%;color:var(--muted);font-size:20px;line-height:1}
+.x:hover{background:var(--card)}
+.empty{background:var(--card);border-radius:18px;padding:18px;text-align:center}
+</style>
+<main id="main">
+  <div class="wrap">
+
+    <section class="view" id="v-home" aria-label="Home">
+      <div class="bubble"><div class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="15" cy="12" r="6" fill="currentColor" opacity=".4"/></svg></div><p id="greet" style="margin:0"></p></div>
+      <div id="homeBody"></div>
+    </section>
+
+<style>
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:10px;min-height:44px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+form{display:grid;gap:12px;margin-top:14px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select,textarea{font-size:16px;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);width:100%}
+textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:600;font-size:16px;background:var(--ink);color:var(--bg)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn.org{background:var(--org);color:#10223a}
+.btn.danger{background:var(--red);color:#fff}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.quick button{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:500;text-align:left}
+.quick button:hover{border-color:var(--sky)}
+.notif{border-radius:18px;padding:14px 16px;background:light-dark(#10223a,#1a3152);color:#eaf4fb;border-left:6px solid var(--sky);box-shadow:0 10px 30px rgba(16,34,58,.3)}
+.notif.warn{border-left-color:var(--org)}.notif.alert{border-left-color:#ff4d52}
+.notif .from{font-size:12px;opacity:.75}
+.notif h3{font-size:18px;margin:4px 0 2px}
+.notif .cat{font-size:13px;opacity:.8}
+.notif p{margin:8px 0 0;font-size:15px}
+.notif p b{display:block;font-size:14px}
+#toast{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top,0px));z-index:9;padding:0 12px;pointer-events:none}
+#toast .notif{max-width:520px;margin:0 auto;pointer-events:auto;animation:drop .35s ease-out}
+#toast .close{float:right;border:0;background:none;color:inherit;font-size:22px;width:36px;height:36px;margin:-8px -8px 0 0}
+@keyframes drop{from{transform:translateY(-120%)}to{transform:none}}
+#alerts{display:grid;gap:10px;margin-top:10px}
+</style>
+    <section class="view" id="v-add" aria-label="Add">
+      <h2>Add money in or out</h2>
+      <div class="seg" role="group" aria-label="What to add">
+        <button type="button" id="segPay" aria-pressed="true">Payment</button>
+        <button type="button" id="segInc" aria-pressed="false">Money in</button>
+        <button type="button" id="segSms" aria-pressed="false">Bank SMS</button>
+      </div>
+
+      <form id="addForm" autocomplete="off">
+        <div class="two">
+          <label>Amount (₹)<input id="fAmt" type="number" inputmode="decimal" min="1" step="any" required placeholder="450"></label>
+          <label>Date<input id="fDate" type="date" required></label>
+        </div>
+        <label><span id="fToLbl">Paid to / for</span><input id="fTo" maxlength="60" required placeholder="Swiggy order"></label>
+        <label>Category<select id="fCat"></select></label>
+        <button class="btn" id="addBtn" type="submit">Save payment</button>
+      </form>
+
+      <form id="smsForm" hidden>
+        <label>Paste a bank SMS<textarea id="fSms" maxlength="1000" placeholder="Rs.450.00 debited from A/c XX1234 on 12-12-26 to VPA swiggy@icici (UPI Ref No 6345)"></textarea></label>
+        <button class="btn" type="submit">Read SMS and save</button>
+        <p class="note" style="margin:0">On the Android app this will happen automatically for every bank SMS. OTPs, payment requests and reminders are ignored.</p>
+      </form>
+
+      <div id="tryBox" style="margin-top:8px">
+        <h2>Try an alert</h2>
+        <p class="muted" style="margin:0">Tap one to see the notification your twin would send after the payment.</p>
+        <div class="quick" id="tryBtns"></div>
+      </div>
+
+      <h2>Recent alerts</h2>
+      <div id="alerts"><p class="muted">Alerts you get after saving a payment show up here.</p></div>
+    </section>
+
+<style>
+#chat{display:grid;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px;font-size:15px;white-space:pre-wrap}
+.msg.me{justify-self:end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
+.msg.tw{background:var(--card);border-bottom-left-radius:6px}
+.msg.tw small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.msg details{margin-top:6px;font-size:13px}
+.msg pre{white-space:pre-wrap;font-size:12px;margin:6px 0 0;overflow-x:auto}
+#askForm{grid-template-columns:minmax(0,1fr) auto;align-items:end;position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}
+</style>
+    <section class="view" id="v-ask" aria-label="Ask your twin">
+      <h2>Ask your twin</h2>
+      <div class="quick" id="chips"></div>
+      <div id="chat" style="margin-top:14px"></div>
+      <form id="askForm" autocomplete="off">
+        <label style="display:block"><span class="muted" style="display:none">Question</span><input id="q" maxlength="200" placeholder="Ask about your money…" aria-label="Your question"></label>
+        <button class="btn org" type="submit">Ask</button>
+      </form>
+    </section>
+
+<style>
+.goal{background:var(--card);border-radius:18px;padding:14px;margin-top:10px}
+.goal b.big{display:block;font:700 30px/1.1 Outfit,sans-serif}
+.prog{height:10px;border-radius:99px;background:var(--bg);margin:10px 0 4px;overflow:hidden}
+.prog span{display:block;height:100%;background:var(--sky)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#confirm{background:var(--card);border-radius:14px;padding:12px;margin-top:10px}
+</style>
+    <section class="view" id="v-plan" aria-label="Plan">
+      <h2>Important payments coming up</h2>
+      <p class="muted" style="margin:0">Fees, bills, anything you must pay this month. Your twin keeps this money aside before telling you what's safe to spend.</p>
+      <ul class="list" id="upList"></ul>
+      <form id="upForm" autocomplete="off">
+        <label>Payment<input id="uName" maxlength="60" required placeholder="Exam form fee"></label>
+        <div class="two">
+          <label>Amount (₹)<input id="uAmt" type="number" inputmode="decimal" min="1" step="any" required placeholder="500"></label>
+          <label>Due date<input id="uDue" type="date" required></label>
+        </div>
+        <button class="btn alt" type="submit">Keep this aside</button>
+      </form>
+
+      <h2>Savings goal</h2>
+      <div class="two">
+        <label>Saving for<input id="gItem" maxlength="40" value="Laptop"></label>
+        <label>Goal (₹)<input id="gAmt" type="number" inputmode="decimal" min="0" step="500" value="40000"></label>
+      </div>
+      <label style="margin-top:10px">Already saved (₹)<input id="gSaved" type="number" inputmode="decimal" min="0" step="500" value="0"></label>
+      <div class="goal" id="goalOut"></div>
+
+      <h2>Your twin</h2>
+      <div class="two">
+        <label>Personality<select id="pTone"><option>Chill friend</option><option>Strict coach</option></select></label>
+        <label>Language<select id="pLang"><option>English</option><option>Hinglish</option></select></label>
+      </div>
+
+      <h2>Your data</h2>
+      <p id="dataNote" class="muted" style="margin:0"></p>
+      <div class="opts" id="dataBtns"></div>
+      <div id="csvBox" hidden>
+        <label style="margin-top:12px">Import a CSV (date, description, amount, type, category)<input id="csvFile" type="file" accept=".csv,text/csv"></label>
+        <p class="note" id="csvNote"></p>
+      </div>
+      <div id="confirm" hidden></div>
+      <p class="note" style="margin-top:22px">FinTwin is a prototype. It helps you plan spending; it is not financial advice and never recommends loans, cards or investments.</p>
+    </section>
+  </div>
+</main>
+
+<style>
+nav{border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{border:0;background:none;min-height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted)}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--ink)}
+nav button[aria-current=page] svg{color:var(--sky)}
+</style>
+<nav aria-label="Sections">
+  <div class="wrap">
+    <button type="button" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button type="button" data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add</button>
+    <button type="button" data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask</button>
+    <button type="button" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Plan</button>
+  </div>
+</nav>
+<div id="toast" aria-live="assertive"></div>
+</div>
+
+<script src="sample.js"></script>
+<script src="twin.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

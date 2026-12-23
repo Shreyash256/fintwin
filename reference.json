@@ -1,0 +1,228 @@
+{
+ "greeting": "Hey! 👋 Heads up: at this pace you'll spend about ₹11,283 in December, ₹3,283 more than you've got this month. Biggest jump: Food delivery, ₹2,450 so far vs ₹493 by this time usually. Want help fixing it? 🙂",
+ "greeting_hi_strict": "Dhyaan do: is speed se December mein lagbhag ₹11,283 kharch hoga, jo is mahine ke paise se ₹3,283 zyada hai. Sabse zyada Food delivery pe gaya: abhi tak ₹2,450, normally is time tak ₹493. Is hafte kharcha kam karo.",
+ "month": {
+  "month_in_progress": true,
+  "month": "December",
+  "day_of_month": 12,
+  "days_left": 19,
+  "spent_so_far": 6828,
+  "income_received_so_far": 8000,
+  "projected_spend_this_month": 11283,
+  "usual_monthly_spend": 6528,
+  "projected_money_left_at_month_end": -3283,
+  "status": "short",
+  "months_of_data_used": 3,
+  "biggest_jump_category": "Food delivery",
+  "category_spent_so_far": 2450,
+  "category_usual_by_now": 493
+ },
+ "safe": {
+  "month": "December",
+  "days_left": 19,
+  "money_left_this_month": 1172,
+  "kept_aside": 500,
+  "kept_aside_for": [
+   {
+    "payment": "Exam form fee",
+    "amount": 500,
+    "due": "20 Dec"
+   }
+  ],
+  "free_to_spend": 672,
+  "safe_per_day": 35,
+  "usual_spend_rest_of_month": 2577,
+  "usual_per_day": 136,
+  "status": "tight",
+  "months_of_data_used": 3,
+  "income_expected_not_counted": [
+   {
+    "from": "Tutoring income",
+    "amount": 2667,
+    "around": "15 Dec"
+   }
+  ]
+ },
+ "safe_text": "You can safely spend ₹35 a day for the next 19 days. You usually spend about ₹136 a day at this point in the month. So slow down a bit 🙂",
+ "breakdown": {
+  "period": "December so far",
+  "total_spent": 6828,
+  "needs": 3299,
+  "wants": 3529,
+  "wants_percent": 52,
+  "top_categories": [
+   {
+    "category": "Mess",
+    "amount": 2500,
+    "percent": 37,
+    "times": 1
+   },
+   {
+    "category": "Food delivery",
+    "amount": 2450,
+    "percent": 36,
+    "times": 5
+   },
+   {
+    "category": "Entertainment",
+    "amount": 900,
+    "percent": 13,
+    "times": 1
+   }
+  ],
+  "small_want_buys_count": 5,
+  "small_want_buys_total": 1499,
+  "months_of_data_used": 3,
+  "biggest_want_buy": "Outing with friends",
+  "biggest_want_buy_amount": 900,
+  "running_hot_category": "Food delivery",
+  "hot_spent_so_far": 2450,
+  "hot_usual_by_now": 493
+ },
+ "goal": {
+  "goal_item": "your laptop",
+  "goal_amount": 40000,
+  "already_saved": 0,
+  "still_needed": 40000,
+  "avg_monthly_savings": 4139,
+  "extra_saving_per_month": 0,
+  "months_needed": 10,
+  "target_month": "October 2027",
+  "months_of_data_used": 3,
+  "tip_category": "Food delivery",
+  "tip_cut_per_month": 310,
+  "months_needed_with_tip": 9
+ },
+ "purchase": {
+  "item": "sneakers",
+  "price": 2500,
+  "money_left_this_month_before": -3283,
+  "money_left_this_month_after": -5783,
+  "months_of_data_used": 3,
+  "goal_item": "Laptop",
+  "goal_amount": 40000,
+  "goal_months_without": 10,
+  "goal_months_with": 11,
+  "goal_delay_months": 1,
+  "swap_category": "Food delivery",
+  "swap_typical_buy": 341,
+  "swap_count": 8,
+  "verdict": "not this month"
+ },
+ "alerts": {
+  "Swiggy order": {
+   "level": "warn",
+   "amount": 450,
+   "description": "Swiggy order",
+   "category": "Food delivery",
+   "lines": [
+    [
+     "Rest of the month",
+     "Safe to spend goes from ₹35/day to ₹12/day for 19 days."
+    ],
+    [
+     "Pattern",
+     "That's your 6th Food delivery payment this month. By now you usually have 1."
+    ]
+   ],
+   "safe_per_day_before": 35,
+   "safe_per_day_after": 12
+  },
+  "SPOTIFY": {
+   "level": "alert",
+   "amount": 59,
+   "description": "SPOTIFY",
+   "category": "Subscriptions",
+   "lines": [
+    [
+     "Charged twice?",
+     "You already paid ₹59 for SPOTIFY on 10 Dec. If you didn't mean to pay again, contact them or your bank."
+    ],
+    [
+     "Rest of the month",
+     "Safe to spend goes from ₹35/day to ₹32/day for 19 days."
+    ]
+   ],
+   "safe_per_day_before": 35,
+   "safe_per_day_after": 32
+  },
+  "raj.k@okaxis": {
+   "level": "alert",
+   "amount": 2000,
+   "description": "raj.k@okaxis",
+   "category": "Other",
+   "lines": [
+    [
+     "New payee",
+     "First time paying 'raj.k@okaxis'. If this wasn't you, call your bank right away and report it on 1930 or cybercrime.gov.in."
+    ],
+    [
+     "Uses money kept aside",
+     "This dips into money for Exam form fee (₹500, due 20 Dec). You're now ₹1,328 short."
+    ]
+   ],
+   "safe_per_day_before": 35,
+   "safe_per_day_after": -70
+  },
+  "Zomato order": {
+   "level": "warn",
+   "amount": 1500,
+   "description": "Zomato order",
+   "category": "Food delivery",
+   "lines": [
+    [
+     "Bigger than usual",
+     "Your usual Food delivery payment is about ₹341. This one is 4x that."
+    ],
+    [
+     "Uses money kept aside",
+     "This dips into money for Exam form fee (₹500, due 20 Dec). You're now ₹828 short."
+    ],
+    [
+     "Pattern",
+     "That's your 6th Food delivery payment this month. By now you usually have 1."
+    ]
+   ],
+   "safe_per_day_before": 35,
+   "safe_per_day_after": -44
+  },
+  "Myntra": {
+   "level": "warn",
+   "amount": 650,
+   "description": "Myntra",
+   "category": "Shopping",
+   "lines": [
+    [
+     "Rest of the month",
+     "Safe to spend goes from ₹35/day to ₹1/day for 19 days."
+    ]
+   ],
+   "safe_per_day_before": 35,
+   "safe_per_day_after": 1
+  },
+  "Canteen snacks": {
+   "level": "alert",
+   "amount": 120,
+   "description": "Canteen snacks",
+   "category": "Snacks",
+   "lines": [
+    [
+     "Paid twice today?",
+     "There's another ₹120 payment for Canteen snacks today. Check it wasn't a double payment."
+    ],
+    [
+     "Rest of the month",
+     "Safe to spend goes from ₹35/day to ₹29/day for 19 days."
+    ]
+   ],
+   "safe_per_day_before": 35,
+   "safe_per_day_after": 29
+  }
+ },
+ "replies": {
+  "goal": "If you put your usual savings towards it, you can get your laptop (₹40,000) in about 10 months, around October 2027. Tip: spend ₹310 less on Food delivery each month and you'll get there in 9 months. (Based on your last 3 months, assuming income and spending stay about the same.)",
+  "purchase": "Not this month, honestly. You're already heading ₹3,283 short, so the sneakers (₹2,500) would make it ₹5,783. Waiting till next month is safer. For perspective, that's about 8 Food delivery orders. Your call 🙂",
+  "breakdown": "December so far: you spent ₹6,828. Needs ₹3,299, wants ₹3,529 (52%). Biggest: Mess ₹2,500 (37%, 1x), Food delivery ₹2,450 (36%, 5x), Entertainment ₹900 (13%, 1x). Sneaky leak: 5 small buys under ₹500 added up to ₹1,499. Food delivery is way above usual: ₹2,450 vs ₹493 by now.",
+  "month": "Day 12 of December: you've spent ₹6,828. At this pace you'll end around ₹11,283 (usually ₹6,528). You'd be short by about ₹3,283. The big one is Food delivery: ₹2,450 vs ₹493 usually by now."
+ }
+}
