@@ -1,0 +1,5 @@
+# FinTwin on Netlify: the app is plain files (no build step) + one serverless function for the AI chat.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+  command = ""
